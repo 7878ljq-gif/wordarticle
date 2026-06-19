@@ -1,0 +1,16 @@
+TUNNEL_STARTING
+Waiting for tunnel (5-15 seconds)...
+SERVER_READY
+PUBLIC_URL:https://tangy-mangos-add.loca.lt
+
+===========================================
+  📱  生成 APK 只需一步：
+
+  在浏览器打开: https://www.pwabuilder.com
+  输入以下网址:
+  https://tangy-mangos-add.loca.lt
+  点 Start → 等分析 → 点 Android Package → 下载 APK
+===========================================
+
+  ⚠️ 关掉此窗口后网址将失效，请在此之前完成下载
+APK_READY_URL:https://tangy-mangos-add.loca.lt

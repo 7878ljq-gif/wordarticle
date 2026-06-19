@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F6F4F0">
+<title>WordArticle · 英语单词文章生成器</title>
+<style>
+/* ============================================================
+   不背单词 style — Warm · Literary · Card-based
+   ============================================================ */
+:root {
+  --bg: #F6F4F0;
+  --card: #FFFFFF;
+  --accent: #E8684A;
+  --accent2: #F0A060;
+  --accent3: #C8553D;
+  --accent-light: #FFF0EB;
+  --blue: #4A90B8;
+  --green: #5B9E6F;
+  --text: #2C2C2C;
+  --text2: #5C5C5C;
+  --text3: #9B9B9B;
+  --text4: #C4C4C4;
+  --sep: #E8E5E0;
+  --sep2: #F0EDE8;
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.03);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.05);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.07);
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --font-cn: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-en: Georgia, 'Times New Roman', 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+  --spring: 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+  --ease: 0.25s cubic-bezier(0.25, 0.1, 0.25, 1);
+  --safe-b: env(safe-area-inset-bottom, 12px);
+  --safe-t: env(safe-area-inset-top, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-family: var(--font-cn); background: #EDEBE6; color: var(--text); -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; text-size-adjust: 100%; }
+body { display: flex; justify-content: center; min-height: 100vh; min-height: 100dvh; overscroll-behavior-y: none; }
+
+.app {
+  width: 100%; max-width: 480px; min-height: 100vh; min-height: 100dvh;
+  background: var(--bg); display: flex; flex-direction: column;
+  padding-top: var(--safe-t); position: relative;
+}
+
+/* ── Top Bar ── */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(246,244,240,0.88);
+  backdrop-filter: saturate(160%) blur(18px);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  padding: 10px 20px 8px;
+  border-bottom: 0.5px solid transparent;
+}
+.topbar.scrolled { border-bottom-color: var(--sep); }
+.topbar-row { display: flex; align-items: center; justify-content: space-between; }
+.topbar-title { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; color: var(--text); }
+.topbar-sub { font-size: 12px; color: var(--text3); margin-top: 1px; }
+.topbar-badge {
+  font-size: 12px; font-weight: 600; color: var(--accent);
+  background: var(--accent-light); border-radius: 14px; padding: 5px 12px; display: none;
+}
+
+/* ── Segment ── */
+.seg-wrap { padding: 10px 20px; position: sticky; top: 60px; z-index: 50; background: var(--bg); }
+.seg { display: flex; background: #E8E4DD; border-radius: 10px; padding: 3px; }
+.seg-btn {
+  flex: 1; padding: 9px 0; min-height: 36px; border: none; background: transparent;
+  font-size: 13px; font-weight: 600; color: var(--text2); cursor: pointer;
+  border-radius: 8px; font-family: var(--font-cn); transition: all 0.2s var(--ease);
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+.seg-btn.active { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+
+/* ── Content ── */
+.content { flex: 1; padding: 0 16px 16px; display: flex; flex-direction: column; gap: 14px; }
+.panel { display: none; flex-direction: column; gap: 14px; }
+.panel.active { display: flex; }
+
+/* ── Card ── */
+.card {
+  background: var(--card); border-radius: var(--radius-lg);
+  padding: 18px; box-shadow: var(--shadow-sm); border: 0.5px solid var(--sep2);
+}
+.card-hd {
+  font-size: 13px; font-weight: 600; color: var(--text2); margin-bottom: 10px;
+  display: flex; align-items: center; gap: 7px;
+}
+.card-hd .dot { width: 7px; height: 7px; border-radius: 50%; }
+.dot-accent { background: var(--accent); }
+.dot-blue { background: var(--blue); }
+.dot-green { background: var(--green); }
+
+/* ── Textarea ── */
+.ta {
+  width: 100%; min-height: 90px; border: none;
+  background: #F8F7F4; border-radius: var(--radius-sm);
+  padding: 12px 14px; font-size: 16px; font-family: var(--font-cn);
+  color: var(--text); resize: vertical; line-height: 1.6; outline: none;
+  transition: background 0.2s;
+}
+.ta:focus { background: #F0EEEA; }
+.ta::placeholder { color: var(--text4); font-size: 14px; }
+
+/* ── Chips ── */
+.chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; max-height: 140px; overflow-y: auto; padding: 2px 0; }
+.chip {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 6px 14px; background: #F8F7F4; border-radius: 16px;
+  font-size: 14px; font-weight: 500; color: var(--text); cursor: pointer;
+  transition: all 0.12s var(--ease); border: 1px solid transparent;
+}
+.chip:active { background: #EBE8E2; transform: scale(0.97); }
+.chip.sel { background: var(--accent-light); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.chip .ci { font-size: 10px; opacity: 0.4; margin-left: 2px; }
+
+/* ── OCR Zone ── */
+.ocr-zone {
+  border: 1.5px dashed #D8D4CC; border-radius: var(--radius-md);
+  padding: 28px 16px; text-align: center; cursor: pointer;
+  background: #FAF9F7; position: relative; transition: all 0.2s;
+}
+.ocr-zone:active, .ocr-zone.drag { border-color: var(--accent); background: #FFF8F5; }
+.ocr-zone .oz-icon { font-size: 34px; display: block; margin-bottom: 4px; }
+.ocr-zone .oz-t { font-size: 15px; color: var(--text2); font-weight: 500; }
+.ocr-zone .oz-s { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.ocr-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.ocr-pv { margin-top: 10px; border-radius: var(--radius-sm); overflow: hidden; display: none; position: relative; }
+.ocr-pv.show { display: block; }
+.ocr-pv img { width: 100%; max-height: 180px; object-fit: contain; background: #1a1a1a; }
+.ocr-pv .clr { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.5); color: #fff; border: none; border-radius: 50%; width: 28px; height: 28px; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 13px 24px; border: none; border-radius: 24px;
+  font-size: 15px; font-weight: 600; font-family: var(--font-cn);
+  cursor: pointer; transition: all 0.12s var(--ease);
+  white-space: nowrap; min-height: 46px; letter-spacing: 0;
+}
+.btn:active { opacity: 0.75; transform: scale(0.975); }
+.btn-pri { background: var(--accent); color: #fff; width: 100%; box-shadow: 0 3px 12px rgba(232,104,74,0.25); }
+.btn-pri:disabled { background: #E0C4BA; box-shadow: none; cursor: not-allowed; opacity: 1; transform: none; }
+.btn-sec { background: #F0EDE8; color: var(--text2); font-weight: 500; }
+.btn-out { background: #fff; color: var(--accent); border: 1.5px solid var(--accent); }
+.btn-ghost { background: transparent; color: var(--accent); padding: 8px 12px; font-weight: 500; font-size: 14px; min-height: 36px; }
+.btn-sm { padding: 8px 16px; font-size: 13px; min-height: 38px; border-radius: 19px; }
+.btn-xs { padding: 5px 12px; font-size: 12px; min-height: 30px; border-radius: 15px; font-weight: 500; }
+.btn-row { display: flex; gap: 8px; }
+.btn-row .btn { flex: 1; }
+.btn-trans { background: #F0EDE8; color: var(--text2); font-weight: 500; border: 0.5px solid var(--sep); }
+
+/* ── Article ── */
+.art-card {
+  background: var(--card); border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md); overflow: hidden;
+}
+.art-meta {
+  padding: 16px 20px 0; display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 8px;
+}
+.art-badge {
+  font-size: 13px; font-weight: 600; color: var(--accent);
+  background: var(--accent-light); border-radius: 14px; padding: 5px 14px;
+}
+.art-wc { font-size: 12px; color: var(--text3); font-weight: 500; }
+.art-body {
+  padding: 10px 20px 20px; line-height: 1.9; font-size: 17px;
+  font-family: var(--font-en); color: var(--text);
+  max-height: 480px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  user-select: text; -webkit-user-select: text;
+}
+.art-body p { margin-bottom: 14px; }
+.art-body p:last-child { margin-bottom: 0; }
+.art-body .w {
+  cursor: pointer; border-radius: 2px; padding: 1px 2px;
+  transition: all 0.1s; position: relative; display: inline;
+}
+.art-body .w:active { background: var(--accent-light); }
+.art-body .w.hl { background: #FFF3CD; font-weight: 600; border-bottom: 1.5px solid #F5C842; }
+.art-body .w.hl:active { background: #FFE08A; }
+
+/* ── Translation ── */
+.trans-card {
+  background: var(--card); border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md); overflow: hidden;
+}
+.trans-hd {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px; cursor: pointer; user-select: none; min-height: 46px;
+  border-bottom: 0.5px solid transparent; transition: border-color 0.2s;
+}
+.trans-hd.open { border-bottom-color: var(--sep); }
+.trans-hd .ttl { font-weight: 600; font-size: 15px; color: var(--text); display: flex; align-items: center; gap: 6px; }
+.trans-hd .chev { font-size: 12px; color: var(--text3); transition: transform 0.3s var(--ease); width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; }
+.trans-hd .chev.up { transform: rotate(180deg); }
+.trans-prog { display: none; padding: 8px 20px; align-items: center; gap: 10px; border-bottom: 0.5px solid var(--sep); }
+.trans-prog.show { display: flex; }
+.trans-prog .bar { flex: 1; height: 4px; background: var(--sep); border-radius: 2px; overflow: hidden; }
+.trans-prog .bar-fill { height: 100%; background: var(--accent2); border-radius: 2px; width: 0%; transition: width 0.3s; }
+.trans-prog .txt { font-size: 12px; color: var(--text3); white-space: nowrap; }
+.trans-body {
+  padding: 0 20px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  transition: max-height 0.35s var(--ease), padding 0.35s var(--ease);
+  font-size: 15px; color: var(--text2); line-height: 1.85;
+}
+.trans-body.open { max-height: 600px; padding: 16px 20px; }
+.trans-body.shut { max-height: 0; padding-top: 0; padding-bottom: 0; }
+.trans-body p { margin-bottom: 12px; }
+.trans-body p:last-child { margin-bottom: 0; }
+
+/* ── Analysis ── */
+.ana-card {
+  background: var(--card); border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm); overflow: hidden;
+}
+.ana-hd {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px; cursor: pointer; user-select: none; min-height: 46px;
+}
+.ana-hd .ttl { font-weight: 600; font-size: 15px; color: var(--text); display: flex; align-items: center; gap: 6px; }
+.ana-hd .chev { font-size: 12px; color: var(--text3); transition: transform 0.3s var(--ease); width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; }
+.ana-hd .chev.up { transform: rotate(180deg); }
+.ana-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  padding: 0 20px 16px;
+  transition: max-height 0.35s var(--ease), padding 0.35s var(--ease), opacity 0.25s;
+  max-height: 500px; overflow: hidden; opacity: 1;
+}
+.ana-grid.shut { max-height: 0; padding-top: 0; padding-bottom: 0; opacity: 0; }
+.astat {
+  background: #F8F7F4; border-radius: var(--radius-xs); padding: 12px; text-align: center;
+}
+.astat .v { font-size: 22px; font-weight: 700; color: var(--accent); line-height: 1.15; }
+.astat .l { font-size: 11px; color: var(--text3); margin-top: 2px; font-weight: 500; }
+.astat.full { grid-column: 1 / -1; text-align: left; }
+.astat.full .v { font-size: 15px; font-weight: 600; }
+.word-chips-mini { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+.wcm {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 4px 10px; background: #fff; border: 0.5px solid var(--sep);
+  border-radius: 13px; font-size: 12px; cursor: pointer; font-weight: 500;
+  color: var(--text2); transition: all 0.12s;
+}
+.wcm:active { background: var(--accent-light); border-color: var(--accent); }
+.wcm .n { font-weight: 700; color: var(--accent); }
+
+/* ── Dict Sheet ── */
+.dict-bg {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.32);
+  z-index: 250; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+}
+.dict-bg.show { opacity: 1; pointer-events: all; }
+.dict-sheet {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%) translateY(100%);
+  width: 100%; max-width: 480px; max-height: 68vh;
+  background: #fff; border-radius: 22px 22px 0 0;
+  z-index: 251; transition: transform var(--spring);
+  display: flex; flex-direction: column;
+  box-shadow: 0 -4px 30px rgba(0,0,0,0.1);
+  padding-bottom: var(--safe-b);
+}
+.dict-sheet.show { transform: translateX(-50%) translateY(0); }
+.dict-handle { width: 36px; height: 5px; background: #D8D4CC; border-radius: 3px; margin: 10px auto 4px; flex-shrink: 0; }
+.dict-inner { padding: 4px 20px 20px; overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; }
+.dict-word {
+  font-size: 32px; font-weight: 700; color: var(--text);
+  font-family: var(--font-en); text-align: center; margin-bottom: 2px;
+}
+.dict-phon { font-size: 15px; color: var(--text3); text-align: center; margin-bottom: 14px; }
+.dict-pos {
+  display: inline-block; padding: 3px 10px;
+  background: var(--accent-light); color: var(--accent);
+  border-radius: 10px; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.5px; margin-bottom: 6px; font-family: var(--font-cn);
+}
+.dict-def { font-size: 15px; color: var(--text); line-height: 1.6; margin-bottom: 5px; padding-left: 12px; border-left: 2px solid var(--sep); }
+.dict-ex { font-size: 13px; color: var(--text3); font-style: italic; margin-bottom: 6px; padding-left: 12px; border-left: 2px solid var(--accent-light); }
+.dict-loading { text-align: center; padding: 30px; color: var(--text3); }
+
+/* ── Loading ── */
+.load-bg {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(246,244,240,0.88);
+  backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s;
+}
+.load-bg.show { opacity: 1; pointer-events: all; }
+.spin {
+  width: 32px; height: 32px; border: 3px solid #E8E4DD; border-top-color: var(--accent);
+  border-radius: 50%; animation: spin 0.6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.load-t { margin-top: 14px; font-size: 15px; color: var(--text2); font-weight: 500; }
+.load-s { margin-top: 4px; font-size: 13px; color: var(--text3); text-align: center; max-width: 260px; }
+.load-bar-w { width: 180px; height: 4px; background: #E8E4DD; border-radius: 2px; margin-top: 14px; overflow: hidden; display: none; }
+.load-bar-w.show { display: block; }
+.load-bar-f { height: 100%; background: var(--accent2); border-radius: 2px; width: 0%; transition: width 0.3s; }
+
+/* ── Toast ── */
+.toast {
+  position: fixed; bottom: 40px; left: 50%;
+  transform: translateX(-50%) translateY(120px);
+  background: rgba(44,44,44,0.9); color: #fff; padding: 12px 22px;
+  border-radius: 22px; font-size: 14px; font-weight: 500;
+  z-index: 300; transition: transform var(--spring);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+  max-width: 85%; text-align: center; pointer-events: none;
+  font-family: var(--font-cn);
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── Misc ── */
+.sts {
+  font-size: 13px; padding: 10px 14px; border-radius: var(--radius-xs);
+  text-align: center; line-height: 1.5; display: none;
+}
+.sts.show { display: block; }
+.sts.warn { background: #FFF9F0; color: #8B6914; border: 0.5px solid #FFEAA7; }
+.sts.err { background: #FFF0F0; color: #C0392B; border: 0.5px solid #FFD0D0; }
+.sts.ok { background: #F0F8F2; color: #2B6B3F; border: 0.5px solid #B8E6C8; }
+
+.hint-row { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; flex-wrap: wrap; gap: 6px; }
+.hint-t { font-size: 12px; color: var(--text3); }
+.ex-ls { display: flex; gap: 8px; flex-wrap: wrap; }
+.ex-l {
+  font-size: 12px; color: var(--accent); cursor: pointer; background: none;
+  border: none; font-family: var(--font-cn); padding: 4px 2px; font-weight: 500;
+}
+.ex-l:active { opacity: 0.5; }
+
+::-webkit-scrollbar { width: 0; height: 0; }
+
+@media (min-width: 481px) {
+  body { padding: 20px 0 40px; }
+  .app { border-radius: var(--radius-xl); min-height: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.1), 0 0 0 0.5px rgba(0,0,0,0.05); margin: 20px 0; }
+  .seg-wrap { top: 62px; }
+}
+@media (max-width: 360px) {
+  .topbar-title { font-size: 18px; }
+  .art-body { font-size: 16px; padding: 8px 16px 16px; }
+  .seg-btn { font-size: 12px; }
+}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<script src="sw-register.js"></script>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- Top Bar -->
+  <div class="topbar" id="topbar">
+    <div class="topbar-row">
+      <div>
+        <div class="topbar-title">WordArticle</div>
+        <div class="topbar-sub">英语单词 · 智能生成短文</div>
+      </div>
+      <span class="topbar-badge" id="topBadge"></span>
+    </div>
+  </div>
+
+  <!-- Segment -->
+  <div class="seg-wrap"><div class="seg">
+    <button class="seg-btn active" data-tab="input" id="segIn">⌨️ 输入单词</button>
+    <button class="seg-btn" data-tab="ocr" id="segOcr">📷 拍照识别</button>
+  </div></div>
+
+  <!-- Content -->
+  <div class="content" id="contentArea">
+
+    <!-- INPUT -->
+    <div class="panel active" id="pnlInput">
+      <div class="card">
+        <div class="card-hd"><span class="dot dot-accent"></span> 输入英语单词（最多 100 个）</div>
+        <textarea class="ta" id="wordTa" placeholder="输入单词，每行一个或用逗号分隔&#10;例如：adventure · curiosity · discovery" rows="4"></textarea>
+        <div class="hint-row">
+          <span class="hint-t" id="hintCount">已输入 <strong>0</strong> 个单词</span>
+          <div class="ex-ls">
+            <button class="ex-l" id="ex1">冒险</button>
+            <button class="ex-l" id="ex2">科技</button>
+            <button class="ex-l" id="ex3">自然</button>
+            <button class="ex-l" id="ex4">学术</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" id="chipCardIn" style="display:none;">
+        <div class="card-hd"><span class="dot dot-green"></span> 单词列表 · 点击查词义</div>
+        <div class="chips-wrap" id="chipsIn"></div>
+      </div>
+      <button class="btn btn-pri" id="btnGenIn" disabled>✨ 生成文章</button>
+    </div>
+
+    <!-- OCR -->
+    <div class="panel" id="pnlOcr">
+      <div class="card">
+        <div class="ocr-zone" id="ocrZone">
+          <span class="oz-icon">📸</span><span class="oz-t">点击拍照或选择图片</span><span class="oz-s">英文文本识别 · JPG/PNG</span>
+          <input type="file" id="ocrFile" accept="image/*" capture="environment">
+        </div>
+        <div class="ocr-pv" id="ocrPv"><img id="ocrImg" src="" alt=""><button class="clr" id="ocrClr">✕</button></div>
+        <button class="btn btn-pri" id="btnOcr" disabled style="margin-top:10px;">🔍 识别单词</button>
+        <div class="sts" id="ocrSts"></div>
+      </div>
+      <div class="card" id="ocrResCard" style="display:none;">
+        <div class="card-hd"><span class="dot dot-blue"></span> 识别结果 · 点击选择 / 长按查词义</div>
+        <div class="btn-row" style="margin-bottom:8px;">
+          <button class="btn btn-xs btn-sec" id="btnSelAll">全选</button>
+          <button class="btn btn-xs btn-sec" id="btnClrSel">清空</button>
+          <button class="btn btn-xs btn-ghost" id="btnEditOcr">✏️ 编辑</button>
+        </div>
+        <div class="chips-wrap" id="ocrChips"></div>
+        <div id="ocrEditBox" style="display:none;margin-top:8px;">
+          <textarea class="ta" id="ocrEditTa" rows="3" style="min-height:50px;font-size:14px;" placeholder="编辑单词，每行一个"></textarea>
+          <button class="btn btn-sm btn-pri" id="btnApplyEdit" style="margin-top:6px;width:auto;">✅ 应用</button>
+        </div>
+        <div class="hint-t" style="margin-top:8px;" id="ocrSelHint">已选 <strong>0</strong> 个单词</div>
+      </div>
+      <button class="btn btn-pri" id="btnGenOcr" disabled style="display:none;">✨ 用所选单词生成文章</button>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="resultsWrap" style="display:none;flex-direction:column;gap:14px;">
+
+      <!-- Article -->
+      <div class="art-card"><div class="art-meta">
+        <span class="art-badge" id="artBadge"></span>
+        <span class="art-wc" id="artWC"></span>
+      </div><div class="art-body" id="artBody"></div></div>
+
+      <!-- Translation -->
+      <div class="trans-card" id="transCard" style="display:none;">
+        <div class="trans-hd" id="transHd"><span class="ttl">🌐 中文翻译</span><span class="chev" id="transChev">▼</span></div>
+        <div class="trans-prog" id="transProg"><div class="bar"><div class="bar-fill" id="transBarFill"></div></div><span class="txt" id="transProgTxt">准备翻译...</span></div>
+        <div class="trans-body shut" id="transBody"></div>
+      </div>
+
+      <!-- Analysis -->
+      <div class="ana-card"><div class="ana-hd" id="anaHd">
+        <span class="ttl">📊 文章分析</span><span class="chev" id="anaChev">▼</span>
+      </div><div class="ana-grid" id="anaGrid">
+        <div class="astat"><div class="v" id="vW">0</div><div class="l">总词数</div></div>
+        <div class="astat"><div class="v" id="vS">0</div><div class="l">总句数</div></div>
+        <div class="astat"><div class="v" id="vP">0</div><div class="l">段落数</div></div>
+        <div class="astat"><div class="v" id="vU">0</div><div class="l">独特词汇</div></div>
+        <div class="astat"><div class="v" id="vT">0</div><div class="l">目标词出现总次数</div></div>
+        <div class="astat"><div class="v" id="vF">-</div><div class="l">Flesch 阅读难度</div></div>
+        <div class="astat full"><div class="v" id="vAS">0</div><div class="l">平均句长（词/句）</div></div>
+        <div class="astat full" style="padding-bottom:8px;">
+          <div class="l" style="margin-bottom:6px;">📌 各目标词出现次数（点击查词）</div>
+          <div class="word-chips-mini" id="wcm"></div>
+        </div>
+      </div></div>
+
+      <!-- Actions -->
+      <div class="btn-row" style="padding-bottom:calc(16px + var(--safe-b));">
+        <button class="btn btn-sec" id="btnCopy">📋 复制</button>
+        <button class="btn btn-trans" id="btnTrans">🌐 翻译</button>
+        <button class="btn btn-pri" id="btnRegen">🔄 重生成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dict Sheet -->
+  <div class="dict-bg" id="dictBg"></div>
+  <div class="dict-sheet" id="dictSheet">
+    <div class="dict-handle"></div>
+    <div class="dict-inner" id="dictInner"><div class="dict-loading">查询中...</div></div>
+  </div>
+
+  <!-- Loading -->
+  <div class="load-bg" id="loadBg">
+    <div class="spin"></div><div class="load-t" id="loadT">处理中...</div>
+    <div class="load-s" id="loadS"></div>
+    <div class="load-bar-w" id="loadBarW"><div class="load-bar-f" id="loadBarF"></div></div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+(function(){
+const MAX=100;
+const $=s=>document.querySelector(s);
+
+const S={
+  tab:'input', words:[], ocrWords:[], selOcr:[], ocrImg:null,
+  article:'', paras:[], twords:[], translation:'',
+  isGen:false, isTrans:false, anaOpen:true, transOpen:true,
+  dcache:{}, transAbort:null, dictAbort:null,
+};
+
+const D={
+  topbar:$('#topbar'), topBadge:$('#topBadge'),
+  segIn:$('#segIn'), segOcr:$('#segOcr'), pnlInput:$('#pnlInput'), pnlOcr:$('#pnlOcr'),
+  wordTa:$('#wordTa'), hintCount:$('#hintCount'), chipCardIn:$('#chipCardIn'), chipsIn:$('#chipsIn'), btnGenIn:$('#btnGenIn'),
+  ocrZone:$('#ocrZone'), ocrFile:$('#ocrFile'), ocrPv:$('#ocrPv'), ocrImg:$('#ocrImg'), ocrClr:$('#ocrClr'),
+  btnOcr:$('#btnOcr'), ocrSts:$('#ocrSts'), ocrResCard:$('#ocrResCard'), ocrChips:$('#ocrChips'),
+  btnSelAll:$('#btnSelAll'), btnClrSel:$('#btnClrSel'), btnEditOcr:$('#btnEditOcr'),
+  ocrEditBox:$('#ocrEditBox'), ocrEditTa:$('#ocrEditTa'), btnApplyEdit:$('#btnApplyEdit'), ocrSelHint:$('#ocrSelHint'), btnGenOcr:$('#btnGenOcr'),
+  resultsWrap:$('#resultsWrap'), artBadge:$('#artBadge'), artWC:$('#artWC'), artBody:$('#artBody'),
+  transCard:$('#transCard'), transHd:$('#transHd'), transChev:$('#transChev'),
+  transProg:$('#transProg'), transBarFill:$('#transBarFill'), transProgTxt:$('#transProgTxt'), transBody:$('#transBody'),
+  anaHd:$('#anaHd'), anaChev:$('#anaChev'), anaGrid:$('#anaGrid'), wcm:$('#wcm'),
+  btnCopy:$('#btnCopy'), btnTrans:$('#btnTrans'), btnRegen:$('#btnRegen'),
+  dictBg:$('#dictBg'), dictSheet:$('#dictSheet'), dictInner:$('#dictInner'),
+  loadBg:$('#loadBg'), loadT:$('#loadT'), loadS:$('#loadS'), loadBarW:$('#loadBarW'), loadBarF:$('#loadBarF'),
+  toast:$('#toast'),
+};
+
+// Toast
+let tt;
+function toast(m){clearTimeout(tt);D.toast.textContent=m;D.toast.classList.add('show');tt=setTimeout(()=>D.toast.classList.remove('show'),2300);}
+
+// Loading
+function showLoad(t,s,bar){D.loadT.textContent=t||'';D.loadS.textContent=s||'';D.loadBarW.classList.toggle('show',!!bar);D.loadBarF.style.width='0%';D.loadBg.classList.add('show');}
+function setLoadP(p){D.loadBarF.style.width=Math.min(100,Math.max(0,p))+'%';D.loadS.textContent='识别进度：'+Math.round(p)+'%';}
+function hideLoad(){D.loadBg.classList.remove('show');D.loadBarW.classList.remove('show');}
+
+// Scroll
+window.addEventListener('scroll',()=>{D.topbar.classList.toggle('scrolled',window.scrollY>8);},{passive:true});
+
+// Tab
+D.segIn.addEventListener('click',()=>switchTab('input'));
+D.segOcr.addEventListener('click',()=>switchTab('ocr'));
+function switchTab(t){S.tab=t;D.segIn.classList.toggle('active',t==='input');D.segOcr.classList.toggle('active',t==='ocr');D.pnlInput.classList.toggle('active',t==='input');D.pnlOcr.classList.toggle('active',t==='ocr');}
+
+// Parse
+function parse(raw){return[...new Set(raw.split(/[\n,，、\s]+/).map(w=>w.trim().toLowerCase().replace(/[^a-zA-Z'-]/g,'')).filter(w=>w.length>=2&&w.length<=30&&/[a-zA-Z]/.test(w)))].slice(0,MAX);}
+
+// Input
+D.wordTa.addEventListener('input',()=>{
+  S.words=parse(D.wordTa.value);
+  D.hintCount.innerHTML='已输入 <strong>'+S.words.length+'</strong> 个单词（最多'+MAX+'个）';
+  D.btnGenIn.disabled=S.words.length===0;
+  D.topBadge.style.display=S.words.length>0?'inline-block':'none';
+  D.topBadge.textContent=S.words.length+' 词';
+  if(S.words.length>0){D.chipCardIn.style.display='block';renderChips(D.chipsIn,S.words,[]);}
+  else D.chipCardIn.style.display='none';
+});
+
+function renderChips(ct,words,sel,cb){
+  ct.innerHTML='';
+  words.forEach(w=>{
+    const c=document.createElement('span');c.className='chip';
+    if(sel&&sel.includes(w))c.classList.add('sel');
+    c.innerHTML=w+' <span class="ci">🔍</span>';
+    c.addEventListener('click',e=>{e.stopPropagation();if(cb)cb(w,c);else lookDict(w);});
+    let pt;c.addEventListener('touchstart',()=>{pt=setTimeout(()=>lookDict(w),500);});
+    c.addEventListener('touchend',()=>clearTimeout(pt));c.addEventListener('touchmove',()=>clearTimeout(pt));
+    ct.appendChild(c);
+  });
+}
+
+D.btnGenIn.addEventListener('click',()=>{if(!S.words.length){toast('请先输入单词');return;}S.twords=[...S.words];gen();});
+
+// Examples
+const exs={ex1:['adventure','curiosity','discovery','journey','courage','explore','wonder','imagination','destiny','challenge'],ex2:['innovation','technology','digital','future','connect','artificial','intelligence','network','revolution','transform'],ex3:['ocean','mountain','forest','wildlife','harmony','ecosystem','biodiversity','climate','sustainable','conservation'],ex4:['philosophy','epistemology','ethics','rationalism','empiricism','consciousness','perception','cognition','paradigm']};
+Object.entries(exs).forEach(([id,words])=>{$('#'+id).addEventListener('click',()=>{D.wordTa.value=words.join('\n');D.wordTa.dispatchEvent(new Event('input'));toast('已填入 '+words.length+' 个单词');});});
+
+// ===== DICT =====
+async function lookDict(w){
+  if(S.dcache[w]){showDict(w,S.dcache[w]);return;}
+  D.dictBg.classList.add('show');D.dictSheet.classList.add('show');
+  D.dictInner.innerHTML='<div class="dict-loading"><div class="spin" style="margin:0 auto 12px;"></div>查询 <strong>'+w+'</strong>...</div>';
+  if(S.dictAbort){S.dictAbort.abort();}S.dictAbort=new AbortController();const sig=S.dictAbort.signal;
+  try{
+    const tid=setTimeout(()=>S.dictAbort.abort(),8000);
+    const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w),{signal:sig});
+    clearTimeout(tid);
+    if(!r.ok){S.dcache[w]=null;D.dictInner.innerHTML='<div class="dict-word">'+w+'</div><div style="text-align:center;color:var(--text3);padding:20px;">未找到词义</div>';return;}
+    const d=await r.json();S.dcache[w]=d;showDict(w,d);
+  }catch(e){if(e.name!=='AbortError'){D.dictInner.innerHTML='<div class="dict-word">'+w+'</div><div style="text-align:center;color:var(--text3);padding:20px;">查询失败</div>';}}
+}
+
+function showDict(w,d){
+  if(!d||!d.length){D.dictInner.innerHTML='<div class="dict-word">'+w+'</div><div style="text-align:center;color:var(--text3);padding:20px;">未找到词义</div>';return;}
+  let h='<div class="dict-word">'+w+'</div>';
+  if(d[0]?.phonetic)h+='<div class="dict-phon">/'+d[0].phonetic+'/</div>';
+  else if(d[0]?.phonetics?.length){const p=d[0].phonetics.find(x=>x.text);if(p)h+='<div class="dict-phon">/'+p.text+'/</div>';}
+  d.forEach(e=>{e.meanings?.forEach(m=>{
+    h+='<div style="margin-top:10px;"><span class="dict-pos">'+m.partOfSpeech+'</span></div>';
+    m.definitions.slice(0,4).forEach(dd=>{h+='<div class="dict-def">'+dd.definition+'</div>';if(dd.example)h+='<div class="dict-ex">"'+dd.example+'"</div>';});
+    if(m.synonyms?.length)h+='<div style="font-size:12px;color:var(--text3);margin-top:4px;">近：'+m.synonyms.slice(0,6).join('、')+'</div>';
+  });});
+  D.dictInner.innerHTML=h;
+}
+
+D.dictBg.addEventListener('click',()=>{D.dictBg.classList.remove('show');D.dictSheet.classList.remove('show');if(S.dictAbort){S.dictAbort.abort();S.dictAbort=null;}});
+
+// ===== OCR =====
+D.ocrFile.addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(!f.type.match(/^image\/(jpeg|png|webp|bmp)$/)){toast('请选择图片');D.ocrFile.value='';return;}
+  const r=new FileReader();r.onload=ev=>{S.ocrImg=ev.target.result;D.ocrImg.src=ev.target.result;D.ocrPv.classList.add('show');D.btnOcr.disabled=false;resetOcrRes();};r.readAsDataURL(f);
+});
+D.ocrClr.addEventListener('click',()=>{S.ocrImg=null;D.ocrPv.classList.remove('show');D.ocrImg.src='';D.ocrFile.value='';D.btnOcr.disabled=true;resetOcrRes();});
+D.ocrZone.addEventListener('dragover',e=>{e.preventDefault();D.ocrZone.classList.add('drag');});
+D.ocrZone.addEventListener('dragleave',()=>D.ocrZone.classList.remove('drag'));
+D.ocrZone.addEventListener('drop',e=>{e.preventDefault();D.ocrZone.classList.remove('drag');const f=e.dataTransfer.files[0];if(f&&f.type.match(/^image\/(jpeg|png|webp|bmp)$/)){D.ocrFile.files=e.dataTransfer.files;D.ocrFile.dispatchEvent(new Event('change'));}});
+
+function resetOcrRes(){S.ocrWords=[];S.selOcr=[];D.ocrResCard.style.display='none';D.ocrChips.innerHTML='';D.ocrSts.classList.remove('show','warn','err','ok');D.btnGenOcr.style.display='none';D.btnGenOcr.disabled=true;D.ocrEditBox.style.display='none';}
+
+D.btnOcr.addEventListener('click',async()=>{
+  if(!S.ocrImg)return;
+  showLoad('识别图片文字...','首次加载需下载OCR引擎（约4MB）',true);resetOcrRes();D.ocrSts.classList.remove('show','warn','err','ok');setLoadP(0);
+  try{
+    const wk=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text'&&m.progress)setLoadP(m.progress*100);else if(m.status==='loading tesseract core'){D.loadS.textContent='加载引擎...';setLoadP(5);}else if(m.status==='loading language traineddata'){D.loadS.textContent='下载语言包...';setLoadP(10);}}});
+    const {data}=await wk.recognize(S.ocrImg);await wk.terminate();
+    const sw=new Set(['the','be','to','of','and','a','an','in','is','it','you','that','was','for','on','are','with','as','i','his','they','at','one','have','this','from','or','had','by','but','not','what','all','were','we','when','your','can','said','there','use','each','which','she','do','how','their','if','will','up','other','about','out','many','then','them','these','so','some','her','would','make','like','him','into','time','has','look','two','more','write','go','see','number','no','way','could','people','my','than','first','been','call','who','its','now','find','long','down','day','did','get','come','made','may','part','over','new','very','just','also','after','back','most','where','much','well','should','our','even','here','too','still','own','old','good','right','think','same','work','year','being','those','any','thing','only','want','know','take','need','because','through','while','before','between','without','another','during','until','though','already','often','really','always','never','better','since','ever','almost','either','enough','far','less','might','next','once','perhaps','rather','several','something','sometimes','yet','every','both','few','under','above','off','could','should','would','shall','will','must','might','may','can','cannot']);
+    const ex=(data.text||'').split(/[\s\n\r\t,.;:!?()\[\]{}\"”„'`'«»—–\-/\\|@#$%^&*+=<>~]+/).map(w=>w.trim().toLowerCase().replace(/[^a-zA-Z'-]/g,'')).filter(w=>w.length>=2&&w.length<=30&&/[a-zA-Z]/.test(w));
+    const mf=[];const seen=new Set();
+    for(const w of ex){if(!seen.has(w)&&!sw.has(w)&&w.length>=3){seen.add(w);mf.push(w);}}
+    S.ocrWords=mf.slice(0,MAX);S.selOcr=[];hideLoad();
+    if(!S.ocrWords.length){D.ocrSts.textContent='⚠️ 未识别到有意义的英语单词。确保图片清晰、光线充足。';D.ocrSts.classList.add('show','warn');return;}
+    showOcrRes();
+  }catch(err){hideLoad();D.ocrSts.textContent='❌ '+(err.message?.includes('Failed to fetch')||err.message?.includes('NetworkError')?'网络连接失败':err.message?'出错：'+err.message:'识别失败');D.ocrSts.classList.add('show','err');}
+});
+
+function showOcrRes(){
+  D.ocrResCard.style.display='block';D.btnGenOcr.style.display='block';D.btnGenOcr.disabled=true;
+  D.ocrSts.textContent='✅ 识别到 '+S.ocrWords.length+' 个单词';D.ocrSts.classList.add('show','ok');
+  D.ocrSelHint.innerHTML='已选 <strong>0</strong> 个单词';D.ocrEditTa.value=S.ocrWords.join('\n');
+  refreshOcrChips();
+}
+function refreshOcrChips(){
+  D.ocrChips.innerHTML='';
+  S.ocrWords.forEach(w=>{
+    const c=document.createElement('span');c.className='chip';if(S.selOcr.includes(w))c.classList.add('sel');
+    c.innerHTML=w+' <span class="ci">🔍</span>';
+    c.addEventListener('click',e=>{e.stopPropagation();togOcr(w);});
+    let pt;c.addEventListener('touchstart',()=>{pt=setTimeout(()=>lookDict(w),500);});
+    c.addEventListener('touchend',()=>clearTimeout(pt));c.addEventListener('touchmove',()=>clearTimeout(pt));
+    D.ocrChips.appendChild(c);
+  });
+}
+function togOcr(w){const i=S.selOcr.indexOf(w);if(i>=0)S.selOcr.splice(i,1);else{if(S.selOcr.length>=MAX){toast('最多'+MAX+'个');return;}S.selOcr.push(w);}refreshOcrChips();updOcrSel();}
+function updOcrSel(){D.ocrSelHint.innerHTML='已选 <strong>'+S.selOcr.length+'</strong> 个单词';D.btnGenOcr.disabled=S.selOcr.length===0;}
+D.btnSelAll.addEventListener('click',()=>{S.selOcr=S.ocrWords.slice(0,MAX);refreshOcrChips();updOcrSel();if(S.ocrWords.length>MAX)toast('已全选前'+MAX+'个');});
+D.btnClrSel.addEventListener('click',()=>{S.selOcr=[];refreshOcrChips();updOcrSel();});
+D.btnEditOcr.addEventListener('click',()=>{const v=D.ocrEditBox.style.display!=='block';D.ocrEditBox.style.display=v?'block':'none';if(v)D.ocrEditTa.value=S.ocrWords.join('\n');});
+D.btnApplyEdit.addEventListener('click',()=>{const w=parse(D.ocrEditTa.value);if(!w.length){toast('请输入有效单词');return;}S.ocrWords=w;S.selOcr=S.selOcr.filter(x=>w.includes(x));D.ocrEditTa.value=w.join('\n');refreshOcrChips();updOcrSel();toast('已更新（'+w.length+'词）');});
+D.btnGenOcr.addEventListener('click',()=>{if(!S.selOcr.length){toast('请选择单词');return;}S.twords=[...S.selOcr];gen();});
+
+// ===== GEN ENGINE =====
+const types=['narrative','expository','argumentative','letter','diary'];
+const tN={narrative:'📖 记叙文',expository:'📚 说明文',argumentative:'💡 议论文',letter:'✉️ 书信',diary:'📓 日记'};
+const BODY=[
+  '{word} is a concept that has fascinated thinkers for generations.','The significance of {word} cannot be overstated in our world.',
+  'I never truly grasped {word} until life taught me an unforgettable lesson.','Many people overlook {word}, yet it quietly shapes their lives.',
+  'When we contemplate {word}, invisible connections emerge.','The relationship between {word} and daily experience is deeper than most imagine.',
+  'Without {word}, human achievement would look radically different.','The beauty of {word} lies in transforming the ordinary into the extraordinary.',
+  'We take {word} for granted until circumstances force recognition.','The power of {word} extends into the very fabric of society.',
+  'There is a certain elegance to {word} revealed only to the patient observer.','Time and again, {word} proves decisive in moments of consequence.',
+  'What makes {word} compelling is its universality across cultures.','The more we study {word}, the more we realize remains undiscovered.',
+  'In a world of distraction, {word} offers clarity and focus.','The journey toward understanding {word} is lifelong.',
+  'Through {word}, we discover strengths we never knew we had.','The essence of {word} resides in quiet moments between grand events.',
+  'History testifies that {word} drives humanity\'s greatest triumphs.','To embrace {word} opens doors to unimagined possibilities.',
+  'Each encounter with {word} brings growth and transformation.','The true measure of {word} emerges when we view the whole picture.',
+  '{word} has a remarkable way of appearing precisely when needed.','What strikes me about {word} is its resonance across all walks of life.',
+  'The study of {word} reveals intricate layers of meaning.','Few things are as universally relevant as {word}.',
+  'As we delve deeper, {word} continually surprises with its depth.','{word} acts as a thread connecting disparate experiences.',
+  'To speak of {word} is to address something fundamentally human.','There is a quiet strength in {word} that often goes unrecognized.',
+  'The influence of {word} extends far beyond what meets the eye.','{word} is not merely abstract but a lived reality.',
+  'A simple curiosity about {word} blossoms into something profound.','The transformative potential of {word} should be accessible to all.',
+  '{word} never fails to ignite thoughtful dialogue.','The resonance of {word} speaks deeper than intellect.',
+  'An open mind reveals insights about {word} that rigidity conceals.','{word} and personal values create a rich tapestry of meaning.',
+  'At its core, {word} represents something essential we all strive toward.','The practical applications of {word} match its philosophical depth.',
+  'Every culture interprets {word} differently, yet truth remains universal.','The challenge of understanding {word} makes the pursuit rewarding.',
+  'In quiet contemplation, {word} emerges as the answer.','The legacy of {word} is visible in those who embrace it.',
+  'A deeper appreciation of {word} enriches mind and relationships.','The evolution of {word} mirrors our growth as individuals.',
+  '{word} is simultaneously simple and infinitely complex.','The intersection of {word} and daily life yields meaningful discoveries.',
+  'To ignore {word} is to miss one of life\'s richest dimensions.','Research continues to uncover new dimensions of {word}.',
+  'Across disciplines, {word} emerges as a key variable in success.','The emotional dimension of {word} is too often overlooked.',
+  'Artists have long drawn inspiration from {word}.','In education, {word} catalyzes deeper learning.',
+  'The economic implications of {word} merit serious consideration.','Technology amplifies the reach and impact of {word}.',
+  'From a psychological view, {word} engages fundamental motivations.','Social dynamics around {word} reveal how communities form.',
+  'Environmental considerations add urgency to {word}.','The historical trajectory of {word} shows fascinating adaptation.',
+  'In leadership, {word} distinguishes managers from inspirers.','The philosophical roots of {word} have been debated for centuries.',
+  'Personal stories about {word} carry more weight than analysis.','The ethical dimensions of {word} demand nuanced navigation.',
+  'In crisis, the importance of {word} becomes undeniable.','The collaborative potential of {word} represents an exciting frontier.',
+  'Mindfulness around {word} can dramatically shift outcomes.','Knowledge about {word} transmitted across generations ensures relevance.',
+  'Cross-cultural comparisons of {word} reveal instructive differences.','The role of {word} in identity formation cannot be underestimated.',
+  'Emerging trends suggest {word} will grow in importance.','The intersectional nature of {word} touches multiple life facets.',
+  'Practical strategies for cultivating {word} span disciplines.','The impact of {word} on well-being is well documented.',
+  'Narrative accounts of {word} provide richness data cannot capture.','The adaptive capacity fostered by {word} prepares us for uncertainty.',
+  'Relationships are shaped by the presence or absence of {word}.','Resilience often traces back to a strong foundation in {word}.',
+  'The exploration of {word} reveals possibilities that challenge assumptions.','In decisions, {word} serves as an indispensable guide.',
+  'The communal experience of {word} strengthens bonds.','A nuanced view of {word} acknowledges both light and shadow.',
+  'Contemporary discourse on {word} has evolved significantly.','The practical wisdom embedded in {word} transcends theory.',
+  'Global perspectives on {word} illuminate human diversity.','Intuition often guides us toward {word} before reason catches up.',
+  'The metaphorical richness of {word} lends itself to creativity.','Systematic engagement with {word} yields insights casual observation misses.',
+  'The temporal evolution of {word} is instructive.','Institutional support for {word} amplifies positive effects.',
+  'Neurological research on {word} is an active frontier.','Cultural narratives around {word} shape collective imagination.',
+  'The generative capacity of {word} produces ripple effects.','Barriers to {word} are often more perceived than real.',
+  'The democratization of {word} represents social progress.','Expert practitioners of {word} exhibit patterns worth emulating.',
+  'Cyclical attention to {word} follows broader cultural rhythms.','Grassroots movements centered on {word} demonstrate mobilizing power.',
+  'Futuristic visions of {word} inspire hope and reflection.','The embodied experience of {word} cannot be reduced to intellect.',
+  'Intergenerational dialogues about {word} bridge perspective gaps.','The therapeutic potential of {word} is increasingly recognized.',
+  'Digital platforms have transformed how we interact with {word}.','The spiritual dimensions of {word} speak to ultimate meaning.',
+  'Professional communities around {word} foster innovation.','Linguistic analysis of {word} reveals cultural assumptions.',
+  'Everyday encounters with {word} accumulate into lasting patterns.',
+];
+const TRANSITIONS=['Building on this, we can explore further dimensions.','This leads us to another important aspect.','Moreover, an additional dimension deserves attention.','Taking this further reveals unnoticed connections.','Equally important is the interconnectedness of these ideas.','This brings us to a related point enriching our understanding.','As we continue, a new layer emerges.','With that established, consider complementary ideas.','It is worth examining how these principles apply in practice.','Another perspective sheds additional light.','Our discussion now leads to an area of particular interest.','There are further considerations that deepen insight.','This opens the door to broader appreciation.','Our knowledge continues to evolve.','The implications extend into areas meriting exploration.','A deeper recognition of interconnectedness follows.','As we broaden our lens, new patterns emerge.','These reflections invite exploring another facet.','Shifting focus reveals related considerations.','Let us examine practical ramifications.','A personal dimension deserves thoughtful attention.','Zooming out reveals a larger pattern.'];
+const OPENINGS={narrative:['It was a crisp morning when {word} entered my consciousness, and I had no idea how profoundly it would reshape my world.','I vividly recall the day I genuinely encountered {word}. A shift in the air, a sense that something important was unfolding.','Looking back, I can trace everything to a single moment defined by {word}.','The story I am about to share taught me the true meaning of {word}.','Sometimes profound lessons arrive in simple words, and for me, that word was {word}.','My journey with {word} began on a day that gave no hint of the transformation to come.','If you had told me a year ago that {word} would become central to my life, I would have dismissed the notion.','Every meaningful story has a turning point, and mine began with {word}.'],expository:['This article provides a comprehensive exploration of {word} and its significance.','Understanding {word} is essential for broadening knowledge in this domain.','In recent years, {word} has garnered attention from researchers and practitioners.','The purpose is to examine {word} from multiple angles, illuminating its principles.','Few topics are as discussed yet as poorly understood as {word}.','Across disciplines and cultures, {word} has emerged as enduringly relevant.'],argumentative:['A compelling case can be made that {word} is among the most consequential factors of our era.','I firmly believe {word} holds the key to addressing pressing challenges.','The debate surrounding {word} has intensified; it is time to examine the arguments.','Some dismiss {word} as peripheral, but a closer look reveals profound importance.','{word} deserves far greater attention than it currently receives.','The question of {word} has real implications for how we live.'],letter:['Dear friend, I hope this finds you well. I have been meaning to share my thoughts on {word}.','My dearest, my mind keeps circling back to {word} and all it represents.','Dear reader, you may wonder why I write about {word}. Allow me to explain.','Greetings! I wanted to share reflections on {word} I think you will value.','Dear colleague, I am compelled to write about {word}, a subject deserving attention.'],diary:['Dear Diary, today something remarkable made me reflect deeply on {word}.','Dear Diary, I woke with {word} on my mind, and cannot shake the feeling it matters.','Dear Diary, it has been a while, but {word} has been occupying my thoughts.','Dear Diary, tonight I want to explore what {word} has taught me.','Dear Diary, the most unexpected event connects back to {word}.']};
+const CLOSINGS={narrative:['In the end, {word} was not a passing phase but a lasting gift enriching my life.','Looking back, I am grateful for every moment {word} brought.','The lessons from {word} shaped who I have become.','I carry a deep appreciation for {word} and all it represents.','{word} is not to be feared but embraced.','{word} is a companion on the journey rather than a destination.','The story of {word} in my life has only just begun.'],expository:['In conclusion, the evidence demonstrates the multifaceted nature of {word}.','{word} represents a critical area meriting continued study.','This exploration provides a foundation for further inquiry.','{word} is a rich, layered subject with far-reaching implications.','{word} stands as testament to the depth of human knowledge.'],argumentative:['{word} deserves a central place in our priorities.','The case for {word} is strong and well-supported.','To dismiss {word} would ignore a pressing consideration.','{word} is not merely important but essential.','Let us embrace {word} in all its dimensions.','{word} matters profoundly to us all.'],letter:['I hope these thoughts give you something to ponder. Write back with your reflections.','Thank you for reading. I look forward to your perspective on {word}.','Until we meet, keep {word} close to your heart.','Wishing you well on your journey with {word}.'],diary:['I feel at peace knowing {word} will continue to guide me.','Tomorrow brings another opportunity to explore {word}.','I end with gratitude for the lessons {word} taught.','Writing this helped me see {word} in a new light.']};
+const TOPIC=['Let us turn to {word}, a fascinating vantage point.','Another key element is {word}, which cannot be overlooked.','Central to understanding is {word}, rewarding examination.','We must consider {word}, a crucial piece of the puzzle.','Equally significant is {word}, bringing unique insights.','A particularly illuminating aspect is {word}.','No discussion is complete without addressing {word} in depth.','Of particular note is {word}.'];
+
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function shuf(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+function pickN(a,n){return shuf(a).slice(0,Math.min(n,a.length));}
+function fill(t,w){return t.replace(/\{word\}/g,w).replace(/\{Word\}/g,w.charAt(0).toUpperCase()+w.slice(1));}
+
+function gen(){
+  if(S.isGen)return;S.isGen=true;S.translation='';D.transCard.style.display='none';D.transBody.innerHTML='';D.transBody.className='trans-body shut';D.transChev.classList.remove('up');S.transOpen=false;D.transProg.classList.remove('show');
+  if(S.transAbort){S.transAbort.abort();S.transAbort=null;}
+  const ws=S.twords;showLoad('生成文章...',ws.length+' 个目标单词 · 构思中');
+  setTimeout(()=>{
+    try{const d=build(ws);S.article=d.text;S.paras=d.paragraphs;disp(d,ws);S.isGen=false;hideLoad();requestAnimationFrame(()=>D.resultsWrap.scrollIntoView({behavior:'smooth',block:'start'}));}
+    catch(e){console.error(e);S.isGen=false;hideLoad();toast('生成出错');}
+  },300);
+}
+
+function build(ws){
+  const type=pick(types);const paras=[];
+  const op=OPENINGS[type]||OPENINGS.narrative;
+  paras.push({s:pickN(op,rnd(2,3)).map(t=>fill(t,pick(ws))),tp:'opening'});
+  const gs=ws.length<=10?1:ws.length<=30?2:ws.length<=60?3:4;
+  const grps=[];for(let i=0;i<ws.length;i+=gs)grps.push(ws.slice(i,i+gs));
+  const uB=new Set(),uT=new Set();
+  grps.forEach((g,gi)=>{
+    const ss=[];if(gi>0||paras.length>1)ss.push(fill(pick(TOPIC),g[0]));
+    const n=ws.length<=5?rnd(4,6):ws.length<=20?rnd(2,4):ws.length<=50?rnd(1,3):rnd(1,2);
+    g.forEach(w=>{let av=BODY.filter((_,i)=>!uB.has(i));if(av.length<n){uB.clear();av=[...BODY];}pickN(av,n).forEach(t=>{const idx=BODY.indexOf(t);if(idx>=0)uB.add(idx);ss.push(fill(t,w));});});
+    if(gi<grps.length-1){let at=TRANSITIONS.filter((_,i)=>!uT.has(i));if(!at.length){uT.clear();at=[...TRANSITIONS];}const tr=pick(at);const ti=TRANSITIONS.indexOf(tr);if(ti>=0)uT.add(ti);ss.push(tr);}
+    paras.push({s:ss,tp:'body'});
+  });
+  const cp=CLOSINGS[type]||CLOSINGS.narrative;
+  paras.push({s:pickN(cp,rnd(1,2)).map(t=>fill(t,pick(ws))),tp:'closing'});
+  let txt=paras.map(p=>p.s.join(' ')).join('\n\n');const wc=cW(txt);
+  const tmin=ws.length<=5?250:ws.length<=20?400:ws.length<=50?600:800;
+  if(wc<tmin){const bps=paras.filter(p=>p.tp==='body');if(bps.length)pick(bps).s.push(...shuf(BODY).slice(0,Math.ceil((tmin-wc)/15)).map(t=>fill(t,pick(ws))));else paras.splice(1,0,{s:shuf(BODY).slice(0,Math.ceil((tmin-wc)/15)).map(t=>fill(t,pick(ws))),tp:'body'});txt=paras.map(p=>p.s.join(' ')).join('\n\n');}
+  return{text:txt,paragraphs:paras,wordCount:cW(txt),type,typeName:tN[type]};
+}
+
+// Metrics
+function cW(t){return t.trim().split(/\s+/).filter(w=>w.length>0).length;}
+function cS(t){return t.split(/[.!?]+/).filter(s=>s.trim().length>0).length;}
+function cP(t){return t.split(/\n\s*\n/).filter(p=>p.trim().length>0).length;}
+function cU(t){return new Set(t.toLowerCase().replace(/[^a-z\s]/g,'').split(/\s+/).filter(w=>w.length>=2)).size;}
+function sC(w){w=w.toLowerCase().replace(/[^a-z]/g,'');if(w.length<=3)return 1;w=w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/,'').replace(/^y/,'');const s=w.match(/[aeiouy]{1,2}/g);return s?Math.max(1,s.length):1;}
+function tS(t){return t.toLowerCase().replace(/[^a-z\s]/g,'').split(/\s+/).reduce((s,w)=>s+(w.length?sC(w):0),0);}
+function fR(t){const tw=cW(t),ts=cS(t),sy=tS(t);if(!tw||!ts)return 0;return Math.round(Math.max(0,Math.min(120,206.835-1.015*(tw/ts)-84.6*(sy/tw))));}
+function fL(s){if(s>=90)return'非常容易';if(s>=80)return'容易';if(s>=70)return'中等偏易';if(s>=60)return'标准';if(s>=50)return'中等偏难';if(s>=30)return'困难';return'非常困难';}
+function cT(t,ws){const wt=t.toLowerCase().replace(/[^a-z\s'-]/g,'').split(/\s+/);const c={};ws.forEach(w=>{c[w]=0;});wt.forEach(w=>{const cl=w.replace(/[^a-z'-]/g,'');ws.forEach(tw=>{if(cl===tw.toLowerCase())c[tw]++;});});return c;}
+
+// Display
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+function wrapArticleWords(text,twords){
+  // Split text into tokens: words + non-words (spaces, punctuation, newlines)
+  const tokens=text.match(/[\w'-]+|[^\w'-]+/g)||[text];
+  const twSet=new Set(twords.map(w=>w.toLowerCase()));
+  return tokens.map(tk=>{
+    if(/^[\w'-]+$/.test(tk)){
+      const lower=tk.toLowerCase();
+      const isHL=twSet.has(lower);
+      return '<span class="w'+(isHL?' hl':'')+'" data-word="'+lower+'">'+esc(tk)+'</span>';
+    }
+    return esc(tk);
+  }).join('');
+}
+
+function disp(d,ws){
+  D.artBadge.textContent=d.typeName;
+  D.artWC.textContent='约 '+d.wordCount+' 词 · 点击任意单词查词义';
+  D.artBody.innerHTML=d.paragraphs.map(p=>'<p>'+wrapArticleWords(p.s.join(' '),ws)+'</p>').join('');
+  // Event delegation
+  D.artBody.onclick=function(e){
+    const w=e.target.closest('.w');if(!w)return;
+    e.stopPropagation();lookDict(w.dataset.word);
+  };
+
+  // Analysis
+  const tw=cW(d.text),ts=cS(d.text),tp=cP(d.text),uq=cU(d.text),tc=cT(d.text,ws);
+  const tto=Object.values(tc).reduce((a,b)=>a+b,0),asl=ts>0?(tw/ts).toFixed(1):'0',fr=fR(d.text),frd=fL(fr);
+  $('#vW').textContent=tw;$('#vS').textContent=ts;$('#vP').textContent=tp;$('#vU').textContent=uq;$('#vT').textContent=tto;$('#vF').textContent=fr+' ('+frd+')';$('#vAS').textContent=asl;
+  // Word chips
+  D.wcm.innerHTML='';
+  const dws=ws.length<=40?ws:ws.slice(0,40);
+  dws.forEach(w=>{const c=document.createElement('span');c.className='wcm';c.innerHTML=esc(w)+' <span class="n">'+(tc[w]||0)+'</span>';c.addEventListener('click',e=>{e.stopPropagation();lookDict(w);});D.wcm.appendChild(c);});
+  if(ws.length>40){const m=document.createElement('span');m.className='wcm';m.textContent='...及更多';m.style.opacity='0.5';D.wcm.appendChild(m);}
+
+  D.resultsWrap.style.display='flex';
+  D.anaGrid.className='ana-grid';D.anaChev.classList.remove('up');S.anaOpen=true;
+}
+
+// ===== TRANSLATION =====
+D.btnTrans.addEventListener('click',()=>{
+  if(!S.article){toast('请先生成文章');return;}
+  if(S.translation){toggleTrans();return;}
+  doTrans();
+});
+D.transHd.addEventListener('click',()=>{if(S.translation)toggleTrans();});
+
+function toggleTrans(){
+  S.transOpen=!S.transOpen;
+  D.transBody.className='trans-body '+(S.transOpen?'open':'shut');
+  D.transChev.classList.toggle('up',S.transOpen);
+  D.transProg.classList.remove('show');
+}
+
+async function doTrans(){
+  if(S.isTrans)return;S.isTrans=true;S.translation='';
+  D.transCard.style.display='block';D.transBody.className='trans-body shut';D.transBody.innerHTML='';
+  D.transChev.classList.remove('up');S.transOpen=false;
+  D.transProg.classList.add('show');D.transBarFill.style.width='0%';D.transProgTxt.textContent='准备翻译...';
+  if(S.transAbort){S.transAbort.abort();}S.transAbort=new AbortController();const sig=S.transAbort.signal;
+
+  const pt=S.paras.map(p=>p.s.join(' ')).filter(t=>t.trim());
+  const allChunks=[];
+  for(const t of pt){
+    if(t.length<=450){allChunks.push(t);}
+    else{const sents=t.match(/[^.!?]+[.!?]+/g)||[t];let cur='';for(const s of sents){if((cur+s).length>450&&cur){allChunks.push(cur.trim());cur=s;}else cur+=s;}if(cur.trim())allChunks.push(cur.trim());}
+  }
+
+  const results=[];
+  for(let i=0;i<allChunks.length;i++){
+    if(sig.aborted)break;
+    D.transBarFill.style.width=((i/allChunks.length)*100)+'%';D.transProgTxt.textContent='翻译中 '+(i+1)+'/'+allChunks.length;
+    try{
+      const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(allChunks[i])+'&langpair=en|zh-CN',{signal:sig});
+      const d=await r.json();
+      results.push(d.responseData?.translatedText||'[翻译失败]');
+      if(i<allChunks.length-1)await new Promise(r=>setTimeout(r,250));
+    }catch(e){if(e.name==='AbortError')break;results.push('[翻译失败]');}
+  }
+  if(sig.aborted){S.isTrans=false;return;}
+
+  S.translation=results.join('\n\n');
+  D.transBody.innerHTML=results.map(r=>'<p>'+esc(r)+'</p>').join('');
+  D.transBody.className='trans-body open';D.transChev.classList.add('up');S.transOpen=true;
+  D.transProg.classList.remove('show');S.isTrans=false;toast('✅ 翻译完成');
+  requestAnimationFrame(()=>D.transCard.scrollIntoView({behavior:'smooth',block:'start'}));
+}
+
+// ===== ACTIONS =====
+D.btnCopy.addEventListener('click',()=>{
+  let txt=S.article;if(S.translation)txt+='\n\n--- 中文翻译 ---\n\n'+S.translation;
+  if(!txt){toast('暂无内容');return;}
+  if(navigator.clipboard?.writeText){navigator.clipboard.writeText(txt).then(()=>toast('✅ 已复制')).catch(()=>fbCopy(txt));}
+  else fbCopy(txt);
+});
+function fbCopy(t){const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;left:-9999px;font-size:16px;';document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand('copy');toast('✅ 已复制');}catch(e){toast('❌ 失败');}document.body.removeChild(ta);}
+D.btnRegen.addEventListener('click',()=>{if(!S.twords.length){toast('请先输入单词');return;}S.translation='';D.transCard.style.display='none';D.btnTrans.textContent='🌐 翻译';gen();});
+D.anaHd.addEventListener('click',()=>{S.anaOpen=!S.anaOpen;D.anaGrid.className='ana-grid'+(S.anaOpen?'':' shut');D.anaChev.classList.toggle('up',!S.anaOpen);});
+
+// ===== PWA =====
+(function(){
+  const mf={name:'WordArticle',short_name:'WordArticle',description:'英语单词文章生成器·OCR·词典·翻译',start_url:location.href,display:'standalone',orientation:'portrait',background_color:'#F6F4F0',theme_color:'#F6F4F0',lang:'zh-CN',icons:[{src:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E8684A"/><stop offset="100%" stop-color="#F0A060"/></linearGradient></defs><rect width="192" height="192" rx="40" fill="url(#g)"/><text x="96" y="110" font-family="Georgia" font-size="68" font-weight="bold" text-anchor="middle" fill="white">WA</text></svg>'),sizes:'192x192',type:'image/svg+xml',purpose:'any maskable'}]};
+  const mb=new Blob([JSON.stringify(mf)],{type:'application/json'});
+  const ml=document.getElementById('manifestLink');if(ml)ml.href=URL.createObjectURL(mb);
+  if('serviceWorker' in navigator){
+    const swc='const C="wa-v4";self.addEventListener("install",e=>{self.skipWaiting()});self.addEventListener("activate",e=>{e.waitUntil(clients.claim())});self.addEventListener("fetch",e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok){const c=res.clone();caches.open(C).then(ca=>ca.put(e.request,c))}return res}).catch(()=>caches.match(e.request))))});';
+    navigator.serviceWorker.register(URL.createObjectURL(new Blob([swc],{type:'application/javascript'})),{scope:'/'}).catch(()=>{});
+  }
+})();
+
+// Init
+D.wordTa.dispatchEvent(new Event('input'));D.btnOcr.disabled=true;D.btnGenOcr.style.display='none';
+console.log('📝 WordArticle v4 · 不背单词风 · 每词可查');
+})();
+</script>
+</body>
+</html>
